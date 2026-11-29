@@ -17,6 +17,12 @@ PRINCIPALES = {
 }
 
 st.set_page_config(page_title="Desistimiento de Clientes", page_icon="🔍", layout="wide")
+# El tema pone texto blanco sobre el botón ámbar (contraste 2:1); el texto oscuro se lee bien.
+st.markdown(
+    '<style>[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"]:hover '
+    "{ color: #1a1206; }</style>",
+    unsafe_allow_html=True,
+)
 
 
 @st.cache_resource

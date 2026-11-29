@@ -1,0 +1,7 @@
+# Tema de la app: los mismos colores del portafolio (fondo oscuro, acento ámbar).
+[theme]
+base = "dark"
+primaryColor = "#f3a640"
+backgroundColor = "#0d1317"
+secondaryBackgroundColor = "#111a20"
+textColor = "#eef1e8"
