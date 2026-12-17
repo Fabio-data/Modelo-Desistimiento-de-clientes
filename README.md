@@ -9,6 +9,10 @@ de punta a punta: datos, entrenamiento reproducible, pruebas y app desplegada.
 - **App en vivo (Streamlit):** https://modelo-desistimiento-de-clientes-gvdkeqyvdkx8gyfinsabmx.streamlit.app/
 - **Informe del análisis (Quarto):** https://fabio-data.github.io/Modelo-Desistimiento-de-clientes/
 
+Streamlit Community Cloud duerme la app tras unas horas sin visitas. Para que no
+reciba a nadie dormida, [`despertar-app`](.github/workflows/despertar-app.yml) la
+abre cada 6 horas con un navegador y, si hace falta, pulsa el botón para despertarla.
+
 ## Resultado en una línea
 
 Con un umbral de 0.30 el modelo detecta **7 de cada 10 clientes que desisten**
@@ -83,8 +87,12 @@ Data_bancaria.xlsx                # Dataset ficticio
 - Datos ficticios: los resultados no se trasladan a una cartera real.
 - Validación con split aleatorio, no temporal; en producción habría que validar
   con solicitudes posteriores a las de entrenamiento.
-- El informe Quarto documenta la exploración inicial; las métricas vigentes son
-  las de `train.py` y `metrics.json`.
+- El informe Quarto no entrena nada: carga el modelo que guarda `train.py`, así
+  que sus cifras son las mismas de `metrics.json`.
+
+## Licencia
+
+El código está bajo licencia [MIT](LICENSE). Los datos de `Data_bancaria.xlsx` son ficticios.
 
 ## Autor
 

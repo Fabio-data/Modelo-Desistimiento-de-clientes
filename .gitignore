@@ -13,7 +13,7 @@ __pycache__/
 .quarto-cache/
 
 # Carpeta de trabajo que Quarto regenera (duplica librerías de docs/)
-modelo_LightGBM_files/
+/modelo_LightGBM_files/
 
 # NOTA: modelo_desistimiento_lgbm.joblib SÍ se versiona a propósito:
 # la app de Streamlit lo necesita para funcionar en el despliegue.

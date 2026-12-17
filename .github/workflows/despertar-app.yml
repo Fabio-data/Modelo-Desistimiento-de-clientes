@@ -1,0 +1,30 @@
+name: despertar-app
+
+# Streamlit Community Cloud duerme la app tras unas horas sin visitas, y quien
+# llega desde el portafolio ve "Zzzz". Cada 6 horas un navegador la abre y,
+# si está dormida, pulsa el botón para despertarla.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Abrir la app
+        run: uv run --no-project --with playwright python .github/despertar_app.py
+      # GitHub apaga las tareas programadas de un repo público tras 60 días sin
+      # actividad. Habilitarla de nuevo en cada corrida evita que se apague.
+      - name: Mantener viva la tarea programada
+        run: gh workflow enable despertar-app.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
