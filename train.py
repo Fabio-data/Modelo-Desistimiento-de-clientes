@@ -34,10 +34,9 @@ from sklearn.model_selection import RandomizedSearchCV, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from features import DERIVADAS, preparar_datos
+from features import ARTIFACT_PATH, DERIVADAS, preparar_datos
 
 DATA_PATH = "Data_bancaria.xlsx"
-ARTIFACT_PATH = "modelo_desistimiento_lgbm.joblib"
 METRICS_PATH = "metrics.json"
 RANDOM_STATE = 42
 
@@ -54,7 +53,6 @@ ESPACIO_BUSQUEDA = {
 
 
 def construir_pipeline(clf, escalar: bool = False) -> Pipeline:
-    """Preprocesado (imputación + one-hot) seguido del clasificador."""
     pasos_num = [("imputer", SimpleImputer(strategy="median"))]
     if escalar:
         pasos_num.append(("scaler", StandardScaler()))
@@ -147,7 +145,6 @@ def main() -> None:
             "modelo": calibrado,
             "best_threshold": umbral,
             "feature_cols": X.columns.tolist(),
-            # Valor típico por variable: prellena el formulario de la app.
             "valores_tipicos": {
                 **base[numericas].median().to_dict(),
                 **base[categoricas].mode().iloc[0].to_dict(),

@@ -3,21 +3,17 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-from features import agregar_variables
+from features import ARTIFACT_PATH, agregar_variables
 
-ARTIFACT_PATH = "modelo_desistimiento_lgbm.joblib"
-
-# Variables que siempre se piden: etiqueta y paso del control numérico.
 PRINCIPALES = {
     "INGRESOS": ("Ingresos mensuales (COP)", 200_000.0),
     "EGRESOS": ("Egresos mensuales (COP)", 200_000.0),
     "VALOR_SOLICITADO": ("Valor del crédito solicitado (COP)", 500_000.0),
     "PERSONAS_CARGO": ("Personas a cargo", 1.0),
-    "TIPO_CONTRATO": ("Tipo de contrato", None),
+    "TIPO_CONTRATO": ("Tipo de contrato", 1.0),
 }
 
 st.set_page_config(page_title="Desistimiento de Clientes", page_icon="🔍", layout="wide")
-# El tema pone texto blanco sobre el botón ámbar (contraste 2:1); el texto oscuro se lee bien.
 st.markdown(
     '<style>[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"]:hover '
     "{ color: #1a1206; }</style>",
@@ -42,7 +38,6 @@ categorias = artifact["categorias"]
 
 
 def pedir(col: str, contenedor, etiqueta: str | None = None, paso: float = 1.0):
-    """Control de entrada para `col`, prellenado con su valor típico."""
     etiqueta = etiqueta or col.replace("_", " ").capitalize()
     if col in categorias:
         opciones = categorias[col]
@@ -55,7 +50,7 @@ st.title("🔍 Probabilidad de Desistimiento de Clientes")
 st.write(
     "Ingresa los datos del cliente y el modelo estimará la **probabilidad de desistir** "
     "durante la solicitud de crédito. "
-    f"Si la probabilidad supera el umbral operativo (`{umbral:.2f}`), se marca como riesgo."
+    f"El nivel de riesgo se mide frente al umbral del modelo (`{umbral:.2f}`)."
 )
 st.caption(
     "Demo educativa con **datos ficticios**: no debe usarse para decisiones reales de "
@@ -65,7 +60,7 @@ st.caption(
 # ---- Entradas ----
 st.sidebar.header("Datos del cliente")
 valores = {
-    col: pedir(col, st.sidebar, etiqueta, paso or 1.0)
+    col: pedir(col, st.sidebar, etiqueta, paso)
     for col, (etiqueta, paso) in PRINCIPALES.items()
 }
 with st.expander("Más variables (opcional)"):
@@ -76,7 +71,8 @@ with st.expander("Más variables (opcional)"):
 
 ingresos, egresos = valores["INGRESOS"], valores["EGRESOS"]
 if ingresos <= 0:
-    st.warning("Con ingresos en 0 los ratios se disparan y la predicción no es confiable.")
+    st.warning("Escribe unos ingresos mayores que 0 para calcular la probabilidad.")
+    st.stop()
 elif egresos > ingresos:
     st.info("Los egresos superan a los ingresos: verifica que el dato sea correcto.")
 
@@ -85,7 +81,6 @@ if st.button("Calcular probabilidad de desistimiento", type="primary"):
     fila = agregar_variables(pd.DataFrame([valores]))[artifact["feature_cols"]]
     proba = float(modelo.predict_proba(fila)[0, 1])
 
-    # Niveles de riesgo relativos al umbral del modelo, no cortes arbitrarios.
     if proba < umbral * 0.75:
         nivel, accion = "Bajo", "Flujo normal (sin intervención inmediata)."
     elif proba < umbral * 1.25:
@@ -98,11 +93,6 @@ if st.button("Calcular probabilidad de desistimiento", type="primary"):
     col1.metric("Probabilidad de desistir", f"{proba:.1%}")
     col2.metric("Nivel de riesgo", nivel)
     col3.write(f"**Acción sugerida:** {accion}")
-
-    if proba >= umbral:
-        st.error("⚠️ Por encima del umbral: **alta probabilidad de desistir**.")
-    else:
-        st.success("✅ Por debajo del umbral: el cliente **probablemente no desiste**.")
 
     datos = fila.iloc[0]
     st.write("### Señales principales")

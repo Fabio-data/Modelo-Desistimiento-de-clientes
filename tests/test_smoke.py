@@ -4,15 +4,14 @@ import json
 import joblib
 import pandas as pd
 import pytest
+from streamlit.testing.v1 import AppTest
 
-from features import DERIVADAS, agregar_variables, preparar_datos
-
-ARTIFACT = "modelo_desistimiento_lgbm.joblib"
+from features import ARTIFACT_PATH, DERIVADAS, agregar_variables, preparar_datos
 
 
 @pytest.fixture(scope="module")
 def artifact():
-    return joblib.load(ARTIFACT)
+    return joblib.load(ARTIFACT_PATH)
 
 
 def test_variables_derivadas():
@@ -36,21 +35,34 @@ def test_preparar_datos_limpia_y_define_target():
         "VALOR_SOLICITADO": [5.0, 5.0, 5.0],
     })
     X, y = preparar_datos(crudo)
-    assert y.tolist() == [1, 0]  # "En estudio" no es un estado final
+    assert y.tolist() == [1, 0]
     assert not {"GENERO", "Estado", "SOLICITUD"} & set(X.columns)
     assert X["TIPO_CONTRATO"].tolist() == ["Otra", "Indefinido"]
-    assert pd.isna(X["EDAD"].iloc[0])  # edad imposible -> nulo
+    assert pd.isna(X["EDAD"].iloc[0])
 
 
 def test_artifact_predice_con_valores_tipicos(artifact):
     assert 0.0 < artifact["best_threshold"] < 1.0
-    # Mismo camino que la app: valores típicos + variables derivadas.
     fila = agregar_variables(pd.DataFrame([artifact["valores_tipicos"]]))
     assert set(artifact["feature_cols"]) == set(fila.columns)
     assert set(DERIVADAS) <= set(fila.columns)
 
     proba = artifact["modelo"].predict_proba(fila[artifact["feature_cols"]])[0, 1]
     assert 0.0 <= proba <= 1.0
+
+
+def test_app_no_predice_sin_ingresos():
+    app = AppTest.from_file("../app.py", default_timeout=60).run()
+    assert len(app.button) == 1
+    app.sidebar.number_input[0].set_value(0.0).run()
+    assert app.warning and not app.button
+
+
+def test_app_da_un_solo_veredicto():
+    app = AppTest.from_file("../app.py", default_timeout=60).run()
+    app.button[0].click().run()
+    assert app.metric[1].value in {"Bajo", "Medio", "Alto"}
+    assert not (app.exception or app.error or app.success)
 
 
 def test_modelo_supera_a_los_baselines():

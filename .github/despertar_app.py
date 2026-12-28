@@ -11,7 +11,7 @@ URL = "https://modelo-desistimiento-de-clientes-gvdkeqyvdkx8gyfinsabmx.streamlit
 TITULO = "Probabilidad de Desistimiento de Clientes"
 
 with sync_playwright() as p:
-    navegador = p.chromium.launch(channel="chrome")  # el Chrome que ya trae el runner
+    navegador = p.chromium.launch(channel="chrome")
     pagina = navegador.new_page()
     pagina.goto(URL, timeout=60_000)
     boton = pagina.get_by_role("button", name="Yes, get this app back up!")
@@ -22,7 +22,6 @@ with sync_playwright() as p:
     else:
         boton.click()
         print("Estaba dormida: la desperté.")
-    # La app corre dentro de un iframe; arrancar puede tardar un par de minutos.
     pagina.frame_locator("iframe").first.get_by_text(TITULO).wait_for(timeout=300_000)
     print("La app respondió.")
     navegador.close()

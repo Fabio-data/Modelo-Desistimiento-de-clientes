@@ -16,7 +16,8 @@ abre cada 6 horas con un navegador y, si hace falta, pulsa el botón para desper
 ## Resultado en una línea
 
 Con un umbral de 0.30 el modelo detecta **7 de cada 10 clientes que desisten**
-(recall 0.72), con una precisión de 0.49: de cada dos alertas, una es real.
+(recall 0.72). A cambio, marca a más de la mitad de los clientes (54 %), y solo
+una de cada dos alertas es real (precisión 0.49).
 
 | Modelo (conjunto de test) | ROC-AUC | PR-AUC | F1 |
 |---|---|---|---|
@@ -25,11 +26,11 @@ Con un umbral de 0.30 el modelo detecta **7 de cada 10 clientes que desisten**
 | LightGBM (sin calibrar) | 0.72 | 0.62 | 0.57 |
 | **LightGBM calibrado** | **0.72** | **0.62** | **0.58** |
 
-**Lectura honesta:** la capacidad discriminativa es moderada (ROC-AUC 0.72) y el
-dataset limita el techo. El valor frente a los baselines es claro (PR-AUC de 0.48
-a 0.62) y las probabilidades están calibradas, así que el "%" que muestra la app
-se puede interpretar como tal. Es un punto de partida sólido y reproducible, no
-un modelo de producción. Métricas completas en [`metrics.json`](metrics.json).
+El modelo distingue a medias quién va a desistir (ROC-AUC 0.72), aunque mejora a
+la regresión logística (PR-AUC de 0.48 a 0.62). El porcentaje sí es confiable: en
+el test, entre los clientes a los que les da cerca de 60 %, desiste cerca del
+60 %. Es un ejercicio que cualquiera puede repetir, no un modelo de producción.
+Métricas completas en [`metrics.json`](metrics.json).
 
 ## Datos
 
@@ -50,8 +51,8 @@ la solicitud es `Desistida`.
    `scale_pos_weight` para el desbalanceo y `RandomizedSearchCV` optimizando
    PR-AUC.
 3. **Calibración y umbral:** calibración isotónica con validación cruzada sobre
-   train; el umbral se elige por F1 en validación y se evalúa una sola vez en
-   test. Cada decisión usa datos que el paso anterior no vio.
+   train; el umbral se elige por F1 en validación, con datos que el modelo no vio,
+   y se evalúa una sola vez en test.
 4. **Interpretabilidad:** importancia de variables y SHAP en el informe Quarto.
 
 ## Ejecutar localmente
