@@ -53,7 +53,7 @@ st.write(
     f"El nivel de riesgo se mide frente al umbral del modelo (`{umbral:.2f}`)."
 )
 st.caption(
-    "Demo educativa con **datos ficticios**: no debe usarse para decisiones reales de "
+    "Demo educativa: no debe usarse para decisiones reales de "
     "crédito. Las variables que no cambies usan el valor típico del conjunto de entrenamiento."
 )
 

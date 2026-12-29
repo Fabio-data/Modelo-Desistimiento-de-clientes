@@ -34,8 +34,8 @@ Métricas completas en [`metrics.json`](metrics.json).
 
 ## Datos
 
-`Data_bancaria.xlsx` contiene **datos ficticios** creados con fines educativos:
-33.668 solicitudes con variables demográficas, financieras y contractuales
+`Data_bancaria.xlsx` contiene **datos reales**, sin nombres ni documentos de identidad:
+33.668 solicitudes de crédito con variables demográficas, financieras y contractuales
 (edad, ingresos, egresos, plazo, tipo de contrato, puntaje de riesgo, etc.).
 El 36 % desiste. La variable objetivo `DESISTE` vale 1 cuando el estado final de
 la solicitud es `Desistida`.
@@ -80,12 +80,12 @@ metrics.json                      # Métricas y comparación contra baselines
 tests/test_smoke.py               # Pruebas de datos, artefacto y métricas
 modelo_LightGBM.ipynb             # Notebook de análisis exploratorio
 docs/                             # Informe Quarto publicado (GitHub Pages)
-Data_bancaria.xlsx                # Dataset ficticio
+Data_bancaria.xlsx                # Solicitudes de crédito reales, sin nombres ni documentos
 ```
 
 ## Limitaciones
 
-- Datos ficticios: los resultados no se trasladan a una cartera real.
+- Los datos vienen de un solo conjunto de solicitudes: los resultados pueden no servir para otra cartera.
 - Validación con split aleatorio, no temporal; en producción habría que validar
   con solicitudes posteriores a las de entrenamiento.
 - El informe Quarto no entrena nada: carga el modelo que guarda `train.py`, así
@@ -93,7 +93,7 @@ Data_bancaria.xlsx                # Dataset ficticio
 
 ## Licencia
 
-El código está bajo licencia [MIT](LICENSE). Los datos de `Data_bancaria.xlsx` son ficticios.
+El código está bajo licencia [MIT](LICENSE). Los datos de `Data_bancaria.xlsx` no entran en esa licencia.
 
 ## Autor
 
